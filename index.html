@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopalsu — Checkout tanpa tagihan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --orange: #FF6B35;
+    --orange-deep: #E8590C;
+    --green: #00AA5B;
+    --yellow: #FFC107;
+    --bg: #F3F3F6;
+    --card: #FFFFFF;
+    --ink: #201F26;
+    --muted: #8B8B93;
+    --line: #EBEBEF;
+    --stamp: #D4322C;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+  html, body{ height:100%; overflow:hidden; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    display:flex;
+    justify-content:center;
+  }
+
+  .app{
+    width:100%;
+    max-width: 460px;
+    height:100vh;
+    background: var(--bg);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  .top-fixed{ flex-shrink:0; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-deep) 100%);
+    padding: 14px 14px 18px;
+    border-radius: 0 0 22px 22px;
+    color:#fff;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+
+  .brand{
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    font-size:19px;
+    letter-spacing:-0.02em;
+  }
+
+  .mode-pill{
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    background: rgba(255,255,255,0.22);
+    padding:4px 9px;
+    border-radius:999px;
+    letter-spacing:0.03em;
+  }
+
+  .searchbar{
+    background:#fff;
+    border-radius:12px;
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#9a9aa4;
+    font-size:13px;
+  }
+
+  .promo-strip{
+    margin: 10px 14px 0;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow: 0 6px 16px rgba(20,10,0,0.08);
+    font-size:12px;
+    position:relative;
+    z-index:2;
+  }
+  .promo-strip b{ color: var(--orange-deep); }
+  .promo-strip .free-ship{
+    color: var(--green);
+    font-weight:700;
+    font-size:11px;
+    background: #E7F8EF;
+    padding:4px 8px;
+    border-radius:8px;
+  }
+
+  /* ---------- views ---------- */
+  .views-wrap{
+    flex:1;
+    min-height:0;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .view{ display:none; flex-direction:column; height:100%; }
+  .view.active{ display:flex; }
+
+  .view-fixed{ flex-shrink:0; padding: 16px 14px 0; }
+
+  .view-scroll{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding: 0 14px 90px;
+  }
+
+  .section-title{
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    margin: 8px 2px 12px;
+  }
+
+  /* ---------- category chips ---------- */
+  .cat-scroll{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding: 2px 2px 14px;
+    margin: -4px -2px 0;
+    scrollbar-width:none;
+  }
+  .cat-scroll::-webkit-scrollbar{ display:none; }
+  .cat-chip{
+    flex-shrink:0;
+    border:1.5px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font-size:12px;
+    font-weight:600;
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    white-space:nowrap;
+  }
+  .cat-chip.active{
+    background: var(--orange);
+    border-color: var(--orange);
+    color:#fff;
+  }
+
+  /* ---------- product grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    display:flex;
+    flex-direction:column;
+  }
+
+  .thumb{
+    height:88px;
+    background: #FFF1E9;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:38px;
+    position:relative;
+  }
+
+  .discount-badge{
+    position:absolute;
+    top:6px; left:6px;
+    background: var(--orange-deep);
+    color:#fff;
+    font-size:9.5px;
+    font-weight:700;
+    padding:2px 6px;
+    border-radius:5px;
+  }
+
+  .card-body{
+    padding:9px 10px 11px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .name{
+    font-size:12.5px;
+    font-weight:500;
+    line-height:1.3;
+    height:32px;
+    overflow:hidden;
+  }
+
+  .price-row{ display:flex; align-items:baseline; gap:6px; }
+  .price{ font-weight:700; font-size:14px; color: var(--ink); }
+  .old-price{ font-size:10.5px; color:var(--muted); text-decoration:line-through; }
+
+  .meta-row{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-size:10.5px;
+    color: var(--muted);
+  }
+  .meta-row .stars{ color: var(--yellow); }
+
+  .ship-badge{
+    font-size:9px;
+    color: var(--green);
+    font-weight:700;
+    background:#E7F8EF;
+    display:inline-block;
+    padding:1.5px 6px;
+    border-radius:5px;
+    width:fit-content;
+  }
+
+  .add-btn{
+    margin-top:4px;
+    border:none;
+    background: var(--orange);
+    color:#fff;
+    font-weight:600;
+    font-size:11.5px;
+    padding:7px 0;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .add-btn:active{ background: var(--orange-deep); }
+
+  /* ---------- cart view ---------- */
+  .cart-item{
+    background:var(--card);
+    border-radius:14px;
+    padding:12px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .cart-item .thumb-sm{
+    width:52px; height:52px;
+    background:#FFF1E9;
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    flex-shrink:0;
+  }
+  .cart-item .info{ flex:1; }
+  .cart-item .info .name{ height:auto; font-size:12.5px; margin-bottom:3px; }
+  .cart-item .price{ font-size:13px; }
+  .remove-btn{
+    background:none; border:none;
+    color:var(--muted);
+    font-size:11px;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding: 50px 20px;
+    color: var(--muted);
+  }
+  .empty-state .big{ font-size:44px; margin-bottom:10px; }
+  .empty-state .txt{ font-size:13px; line-height:1.5; }
+
+  .summary-card{
+    background:var(--card);
+    border-radius:14px;
+    padding:14px;
+    margin-top:6px;
+  }
+  .summary-row{
+    display:flex; justify-content:space-between;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .summary-row.total{
+    color:var(--ink);
+    font-weight:700;
+    font-size:14px;
+    border-top:1px dashed var(--line);
+    padding-top:8px;
+    margin-top:4px;
+  }
+
+  .pay-btn{
+    width:100%;
+    margin-top:12px;
+    border:none;
+    background: var(--orange);
+    color:#fff;
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    padding:14px 0;
+    border-radius:12px;
+    cursor:pointer;
+    box-shadow: 0 8px 16px rgba(255,107,53,0.32);
+  }
+  .pay-btn:active{ transform: translateY(1px); }
+
+  /* ---------- tracking view ---------- */
+  .order-card{
+    background:var(--card);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:14px;
+  }
+  .order-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px;
+  }
+  .order-id{ font-family:'Space Mono', monospace; font-size:11px; color:var(--muted); }
+  .status-badge{
+    font-size:11px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    background:#FFF1E9;
+    color:var(--orange-deep);
+  }
+  .status-badge.done{ background:#E7F8EF; color:var(--green); }
+
+  .route{
+    position:relative;
+    height:40px;
+    margin: 18px 4px 8px;
+  }
+  .route .line{
+    position:absolute;
+    top:50%; left:14px; right:14px;
+    height:3px;
+    background: var(--line);
+    border-radius:2px;
+    transform: translateY(-50%);
+  }
+  .route .line-fill{
+    position:absolute;
+    top:0; left:0;
+    height:100%;
+    width:0%;
+    background: var(--orange);
+    border-radius:2px;
+    transition: width .5s linear;
+  }
+  .route .pin{
+    position:absolute;
+    top:50%;
+    transform: translate(-50%,-50%);
+    font-size:18px;
+  }
+  .route .pin.start{ left:14px; }
+  .route .pin.end{ left: calc(100% - 14px); }
+  .route .courier{
+    position:absolute;
+    top:50%;
+    left:14px;
+    transform: translate(-50%,-60%);
+    font-size:22px;
+    transition: left .5s linear;
+  }
+
+  .eta{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:2px;
+  }
+  .eta b{ color: var(--ink); }
+
+  .courier-card{
+    background:var(--card);
+    border-radius:14px;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .courier-avatar{
+    width:40px; height:40px;
+    border-radius:50%;
+    background:#FFF1E9;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
+    transition: transform .25s ease;
+  }
+  .courier-info .cname{ font-size:12.5px; font-weight:600; }
+  .courier-info .cmeta{ font-size:10.5px; color:var(--muted); margin-top:1px; }
+  .courier-info .cmood{ font-size:10.5px; color: var(--orange-deep); font-weight:600; margin-top:3px; }
+
+  .timeline{
+    background:var(--card);
+    border-radius:14px;
+    padding:14px 16px;
+  }
+  .t-item{
+    display:flex;
+    gap:10px;
+    position:relative;
+    padding-bottom:18px;
+  }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-item::before{
+    content:"";
+    position:absolute;
+    left:8px; top:20px; bottom:0;
+    width:1.5px;
+    background: var(--line);
+  }
+  .t-item:last-child::before{ display:none; }
+  .t-dot{
+    width:17px; height:17px;
+    border-radius:50%;
+    background: var(--line);
+    color:transparent;
+    font-size:10px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+  .t-item.on .t-dot{ background: var(--orange); color:#fff; }
+  .t-item.on .t-label{ color: var(--ink); font-weight:600; }
+  .t-label{ font-size:12px; color: var(--muted); }
+  .t-time{ font-size:10px; color:var(--muted); font-family:'Space Mono', monospace; margin-top:1px; }
+
+  .finish-btn{
+    width:100%;
+    margin-top:14px;
+    border:none;
+    background: var(--ink);
+    color:#fff;
+    font-weight:600;
+    font-size:13.5px;
+    padding:12px 0;
+    border-radius:12px;
+    cursor:pointer;
+  }
+
+  /* ---------- stats + history ---------- */
+  .stats-row{ display:flex; gap:10px; margin: 20px 0 16px; }
+  .stat-tile{
+    flex:1;
+    background: var(--card);
+    border-radius:14px;
+    padding:12px 8px;
+    text-align:center;
+  }
+  .stat-tile .num{
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:16.5px;
+    color: var(--orange-deep);
+  }
+  .stat-tile .lbl{
+    font-size:9.5px;
+    color: var(--muted);
+    margin-top:3px;
+    line-height:1.3;
+  }
+
+  .history-title{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    margin: 4px 2px 10px;
+  }
+
+  .history-item{
+    background: var(--card);
+    border-radius:14px;
+    padding:11px 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .history-item .h-emoji{
+    width:38px; height:38px;
+    border-radius:10px;
+    background:#FFF1E9;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    flex-shrink:0;
+  }
+  .history-item .h-info{ flex:1; min-width:0; }
+  .history-item .h-name{ font-size:12px; font-weight:600; }
+  .history-item .h-meta{ font-size:10px; color:var(--muted); margin-top:2px; }
+  .history-item .h-total{ font-size:11px; font-weight:700; color:var(--orange-deep); flex-shrink:0; }
+
+  .history-empty{
+    font-size:11.5px;
+    color: var(--muted);
+    text-align:center;
+    padding: 6px 0 4px;
+  }
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;
+    bottom:0; left:50%;
+    transform: translateX(-50%);
+    width:100%;
+    max-width:460px;
+    background:#fff;
+    display:flex;
+    border-top: 1px solid var(--line);
+    padding: 8px 0 10px;
+  }
+  .nav-btn{
+    flex:1;
+    border:none;
+    background:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    color: var(--muted);
+    font-size:10.5px;
+    cursor:pointer;
+    position:relative;
+  }
+  .nav-btn .ic{ font-size:19px; }
+  .nav-btn.active{ color: var(--orange-deep); font-weight:600; }
+  .nav-badge{
+    position:absolute;
+    top:-3px; right: 28%;
+    background: var(--orange);
+    color:#fff;
+    font-size:9px;
+    font-weight:700;
+    min-width:15px; height:15px;
+    border-radius:999px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0 3px;
+  }
+  .nav-dot{
+    position:absolute;
+    top:0; right: 30%;
+    width:8px; height:8px;
+    border-radius:50%;
+    background: var(--green);
+  }
+
+  /* ---------- receipt overlay (checkout burst) ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(32,31,38,0.55);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+    z-index:80;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .burst-card{
+    background:#fff;
+    border-radius:18px;
+    padding: 30px 26px 26px;
+    width: calc(100% - 64px);
+    max-width: 320px;
+    text-align:center;
+    transform: scale(0.85);
+    transition: transform .35s cubic-bezier(.3,1.4,.5,1);
+  }
+  .overlay.show .burst-card{ transform: scale(1); }
+  .burst-emoji{ font-size:46px; margin-bottom:8px; }
+  .burst-title{ font-family:'Poppins', sans-serif; font-weight:700; font-size:16px; }
+  .burst-sub{ font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .burst-total{ font-family:'Space Mono', monospace; font-size:20px; color: var(--green); font-weight:700; margin:14px 0 2px; }
+  .burst-note{ font-size:10.5px; color:var(--muted); }
+  .burst-btn{
+    width:100%;
+    margin-top:16px;
+    border:none;
+    background: var(--orange);
+    color:#fff;
+    font-weight:700;
+    font-size:13.5px;
+    padding:12px 0;
+    border-radius:11px;
+    cursor:pointer;
+  }
+
+  .confetti{
+    position:fixed;
+    top:-10px;
+    width:8px; height:14px;
+    z-index:90;
+    pointer-events:none;
+    border-radius:2px;
+  }
+
+  .card{ cursor:pointer; }
+
+  /* ---------- product detail sheet ---------- */
+  .detail-overlay{
+    position:fixed; inset:0;
+    background: rgba(32,31,38,0.5);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+    z-index:85;
+  }
+  .detail-overlay.show{ opacity:1; pointer-events:auto; }
+
+  .detail-sheet{
+    width:100%;
+    max-width:460px;
+    max-height: 82vh;
+    background:#fff;
+    border-radius: 20px 20px 0 0;
+    overflow-y:auto;
+    transform: translateY(30px);
+    transition: transform .35s cubic-bezier(.25,.9,.35,1);
+    padding-bottom: 90px;
+    position:relative;
+  }
+  .detail-overlay.show .detail-sheet{ transform: translateY(0); }
+
+  .detail-close{
+    position:sticky;
+    top:10px;
+    margin-left: calc(100% - 44px);
+    width:32px; height:32px;
+    border-radius:50%;
+    background: rgba(32,31,38,0.55);
+    color:#fff;
+    border:none;
+    font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    z-index:2;
+  }
+
+  .detail-hero{
+    height:190px;
+    background:#FFF1E9;
+    display:flex; align-items:center; justify-content:center;
+    font-size:84px;
+    margin-top:-42px;
+  }
+
+  .detail-body{ padding: 16px 18px 0; }
+
+  .detail-discount{
+    display:inline-block;
+    background: var(--orange-deep);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:6px;
+    margin-bottom:8px;
+  }
+
+  .detail-name{
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:16.5px;
+    line-height:1.35;
+    margin-bottom:8px;
+  }
+
+  .detail-price-row{ display:flex; align-items:baseline; gap:9px; margin-bottom:6px; }
+  .detail-price{ font-family:'Poppins', sans-serif; font-weight:700; font-size:21px; }
+  .detail-old{ font-size:12.5px; color:var(--muted); text-decoration:line-through; }
+
+  .detail-meta{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color:var(--muted);
+    margin-bottom:14px;
+  }
+  .detail-meta .stars{ color:var(--yellow); font-weight:600; }
+
+  .detail-tags{ display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .detail-tag{
+    font-size:10.5px; font-weight:700;
+    padding:4px 9px; border-radius:7px;
+  }
+  .detail-tag.ship{ background:#E7F8EF; color:var(--green); }
+  .detail-tag.mode{ background:#FFF1E9; color:var(--orange-deep); }
+
+  .detail-section-title{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    margin: 6px 0 8px;
+  }
+
+  .detail-desc{
+    font-size:12.5px;
+    color:#4a4952;
+    line-height:1.6;
+    margin-bottom:18px;
+  }
+
+  .review{
+    border-top:1px solid var(--line);
+    padding: 10px 0;
+  }
+  .review:first-child{ border-top:none; }
+  .review-head{
+    display:flex; justify-content:space-between;
+    font-size:12px; font-weight:600;
+    margin-bottom:3px;
+  }
+  .review-head .stars{ color:var(--yellow); font-weight:600; }
+  .review-text{ font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  .detail-footer{
+    position:fixed;
+    bottom:0; left:50%;
+    transform: translateX(-50%);
+    width:100%; max-width:460px;
+    background:#fff;
+    border-top:1px solid var(--line);
+    padding:12px 18px;
+    display:flex;
+    gap:10px;
+    z-index:3;
+  }
+  .detail-add-btn{
+    flex:1;
+    border:none;
+    background: var(--orange);
+    color:#fff;
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:13px 0;
+    border-radius:12px;
+    cursor:pointer;
+  }
+
+  /* ---------- search (functional) ---------- */
+  .searchbar{ position:relative; }
+  .searchbar input{
+    border:none; outline:none;
+    background:transparent;
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    color: var(--ink);
+    flex:1;
+    min-width:0;
+  }
+  .searchbar input::placeholder{ color:#9a9aa4; }
+  .search-clear{
+    border:none; background:var(--line);
+    color:var(--muted);
+    width:18px; height:18px;
+    border-radius:50%;
+    font-size:10px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+
+  /* ---------- wishlist heart ---------- */
+  .wish-btn{
+    position:absolute;
+    top:6px; right:6px;
+    width:26px; height:26px;
+    border-radius:50%;
+    border:none;
+    background: rgba(255,255,255,0.85);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    cursor:pointer;
+    z-index:2;
+    color:#c8c8ce;
+  }
+  .wish-btn.active{ color: var(--stamp); }
+  .detail-wish-btn{
+    width:44px; flex-shrink:0;
+    border:1.5px solid var(--line);
+    background:#fff;
+    border-radius:12px;
+    font-size:17px;
+    color:#c8c8ce;
+    cursor:pointer;
+  }
+  .detail-wish-btn.active{ color: var(--stamp); border-color: var(--stamp); }
+
+  /* ---------- toast ---------- */
+  .toast-wrap{
+    position:fixed;
+    top:14px; left:50%;
+    transform: translateX(-50%);
+    width:100%; max-width:420px;
+    display:flex; flex-direction:column;
+    align-items:center;
+    gap:8px;
+    z-index:95;
+    pointer-events:none;
+    padding: 0 14px;
+  }
+  .toast{
+    background: var(--ink);
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+    padding:10px 16px;
+    border-radius:999px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    display:flex; align-items:center; gap:7px;
+    opacity:0;
+    transform: translateY(-14px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{ opacity:1; transform: translateY(0); }
+
+  /* ---------- journal sheet ---------- */
+  .journal-q{
+    font-size:13px;
+    font-weight:600;
+    line-height:1.4;
+    margin: 4px 0 12px;
+  }
+  .journal-textarea{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:11px 12px;
+    font-family:'Inter', sans-serif;
+    font-size:12.5px;
+    resize:none;
+    min-height:76px;
+    outline:none;
+    color: var(--ink);
+  }
+  .journal-textarea:focus{ border-color: var(--orange); }
+  .journal-actions{ display:flex; gap:8px; margin-top:12px; }
+  .journal-skip{
+    flex:1; border:1.5px solid var(--line); background:#fff;
+    color:var(--muted); font-weight:600; font-size:13px;
+    padding:12px 0; border-radius:12px; cursor:pointer;
+  }
+  .journal-save{
+    flex:1.4; border:none; background: var(--orange);
+    color:#fff; font-weight:700; font-size:13px;
+    padding:12px 0; border-radius:12px; cursor:pointer;
+  }
+  .journal-note{
+    font-size:10.5px; color:var(--muted);
+    text-align:center; margin-top:10px; line-height:1.5;
+  }
+
+  /* ---------- courier rating ---------- */
+  .rate-card{
+    background:var(--card);
+    border-radius:14px;
+    padding:22px 16px 18px;
+    text-align:center;
+    margin: 14px 0;
+  }
+  .rate-title{ font-size:12.5px; color:var(--muted); margin-bottom:2px; }
+  .rate-name{ font-family:'Poppins', sans-serif; font-weight:700; font-size:14px; margin-bottom:10px; }
+  .rate-stars{ display:flex; justify-content:center; gap:6px; font-size:26px; }
+  .rate-stars span{ cursor:pointer; color: var(--line); transition: transform .1s ease; }
+  .rate-stars span.on{ color: var(--yellow); }
+  .rate-stars span:active{ transform: scale(1.2); }
+  .rate-thanks{ font-size:12px; color: var(--green); font-weight:600; margin-top:8px; }
+
+  /* ---------- insight card ---------- */
+  .insight-card{
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-deep) 100%);
+    border-radius:14px;
+    padding:14px 16px;
+    color:#fff;
+    margin-bottom:16px;
+  }
+  .insight-title{ font-family:'Poppins', sans-serif; font-weight:700; font-size:13px; margin-bottom:6px; }
+  .insight-text{ font-size:12px; line-height:1.6; opacity:0.95; }
+  .insight-text b{ font-weight:700; }
+
+  /* ---------- voucher ---------- */
+  .voucher-row{
+    display:flex; gap:8px;
+    margin-top:10px;
+  }
+  .voucher-row input{
+    flex:1;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    padding:11px 12px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    outline:none;
+    color:var(--ink);
+    min-width:0;
+  }
+  .voucher-row input:focus{ border-color: var(--orange); }
+  .voucher-btn{
+    border:none; background: var(--ink); color:#fff;
+    font-weight:700; font-size:12px;
+    padding:0 16px; border-radius:11px; cursor:pointer;
+    flex-shrink:0;
+  }
+  .voucher-applied{
+    display:none;
+    align-items:center; gap:6px;
+    margin-top:10px;
+    background:#E7F8EF; color: var(--green);
+    font-size:11.5px; font-weight:700;
+    padding:8px 10px; border-radius:10px;
+  }
+  .voucher-applied.show{ display:flex; animation: voucherPop .4s ease; }
+  @keyframes voucherPop{
+    0%{ transform: scale(0.9); opacity:0; }
+    60%{ transform: scale(1.03); opacity:1; }
+    100%{ transform: scale(1); }
+  }
+
+  /* ---------- history journal note ---------- */
+  .h-journal-tag{
+    font-size:9.5px; color: var(--orange-deep);
+    background:#FFF1E9; padding:1.5px 6px;
+    border-radius:6px; margin-top:2px; display:inline-block;
+  }
+
+  /* ---------- cicilan khayalan ---------- */
+  .installment-block{ margin-top:12px; }
+  .installment-label{ font-size:11.5px; color:var(--muted); margin-bottom:7px; font-weight:600; }
+  .installment-chips{ display:flex; gap:7px; }
+  .installment-chip{
+    flex:1;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    padding:8px 4px;
+    border-radius:10px;
+    cursor:pointer;
+    text-align:center;
+  }
+  .installment-chip.active{
+    background: var(--orange);
+    border-color: var(--orange);
+    color:#fff;
+  }
+  .installment-breakdown{
+    display:none;
+    background:#FFF8F4;
+    border:1px dashed var(--orange);
+    border-radius:10px;
+    padding:9px 11px;
+    margin-top:9px;
+    font-size:11px;
+    color:var(--orange-deep);
+    line-height:1.6;
+  }
+  .installment-breakdown.show{ display:block; }
+
+  /* ---------- nawar (bargain) ---------- */
+  .bargain-block{ margin: 4px 0 16px; }
+  .bargain-btn{
+    border:1.5px dashed var(--orange);
+    background:#FFF8F4;
+    color: var(--orange-deep);
+    font-weight:700;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    width:100%;
+  }
+  .bargain-chat{
+    display:none;
+    margin-top:10px;
+  }
+  .bargain-chat.show{ display:block; }
+  .bargain-row{
+    display:flex;
+    margin-bottom:8px;
+  }
+  .bargain-row.me{ justify-content:flex-end; }
+  .bargain-bubble{
+    max-width:80%;
+    font-size:11.5px;
+    line-height:1.5;
+    padding:8px 12px;
+    border-radius:14px;
+  }
+  .bargain-row.me .bargain-bubble{
+    background: var(--orange);
+    color:#fff;
+    border-bottom-right-radius:4px;
+  }
+  .bargain-row.seller .bargain-bubble{
+    background:#F1F1F4;
+    color: var(--ink);
+    border-bottom-left-radius:4px;
+  }
+  .bargain-input-row{ display:flex; gap:8px; margin-top:2px; }
+  .bargain-input-row input{
+    flex:1;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    padding:9px 11px;
+    font-size:12px;
+    outline:none;
+    min-width:0;
+  }
+  .bargain-input-row input:focus{ border-color: var(--orange); }
+  .bargain-send{
+    border:none; background: var(--orange); color:#fff;
+    font-weight:700; font-size:12px;
+    padding:0 14px; border-radius:11px; cursor:pointer;
+    flex-shrink:0;
+  }
+
+  /* ---------- alasan belanja ---------- */
+  .burst-reason{
+    background:#FFF1E9;
+    color: var(--orange-deep);
+    font-size:11.5px;
+    font-weight:600;
+    padding:8px 12px;
+    border-radius:10px;
+    margin-top:12px;
+    line-height:1.5;
+  }
+
+  /* ---------- struk belanja absurd ---------- */
+  .struk-btn{
+    width:100%;
+    margin-top:10px;
+    border:1.5px dashed var(--muted);
+    background:#fff;
+    color: var(--ink);
+    font-weight:600;
+    font-size:12.5px;
+    padding:11px 0;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .struk-card{
+    background:#fff;
+    width: calc(100% - 64px);
+    max-width: 320px;
+    max-height: 82vh;
+    overflow-y:auto;
+    border-radius:6px;
+    padding: 22px 22px 20px;
+    font-family:'Space Mono', monospace;
+    transform: scale(0.9);
+    transition: transform .3s cubic-bezier(.3,1.4,.5,1);
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 16px);
+  }
+  .overlay.show .struk-card{ transform: scale(1); }
+  .struk-head{ text-align:center; margin-bottom:14px; }
+  .struk-brand{ font-weight:700; font-size:14px; letter-spacing:0.05em; }
+  .struk-sub{ font-size:10px; color:var(--muted); margin-top:3px; }
+  .struk-divider{ border-top:1px dashed var(--muted); margin:10px 0; }
+  .struk-row{ display:flex; justify-content:space-between; font-size:10.5px; margin-bottom:4px; gap:8px; }
+  .struk-row span:last-child{ text-align:right; flex-shrink:0; }
+  .struk-items{ margin: 8px 0; }
+  .struk-item-name{ font-size:10.5px; }
+  .struk-total-row{ font-size:12px; font-weight:700; margin-top:6px; }
+  .struk-footer{ text-align:center; font-size:10px; color:var(--muted); margin-top:14px; line-height:1.6; }
+  .struk-barcode{ text-align:center; font-size:22px; letter-spacing:2px; margin:12px 0 4px; color:var(--ink); }
+  .struk-close-btn{
+    width:100%; margin-top:16px;
+    border:none; background: var(--ink); color:#fff;
+    font-weight:700; font-size:12.5px;
+    padding:11px 0; border-radius:10px; cursor:pointer;
+    font-family:'Inter', sans-serif;
+  }
+
+  /* ---------- sertifikat nahan diri ---------- */
+  .cert-card{
+    background:#FFFDF7;
+    width: calc(100% - 56px);
+    max-width: 330px;
+    border-radius:14px;
+    padding: 26px 22px 22px;
+    text-align:center;
+    border: 3px double var(--orange-deep);
+    transform: scale(0.9);
+    transition: transform .35s cubic-bezier(.3,1.4,.5,1);
+  }
+  .overlay.show .cert-card{ transform: scale(1); }
+  .cert-emoji{ font-size:38px; margin-bottom:6px; }
+  .cert-title{
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.02em;
+    color: var(--orange-deep);
+    line-height:1.4;
+  }
+  .cert-divider{ width:50px; height:2px; background:var(--orange-deep); margin:10px auto 14px; }
+  .cert-body{ font-size:12px; color:var(--ink); line-height:1.7; }
+  .cert-body b{ color: var(--orange-deep); }
+  .cert-valid{ font-size:10px; color:var(--muted); margin-top:14px; font-style:italic; }
+  .cert-close-btn{
+    width:100%; margin-top:18px;
+    border:none; background: var(--orange); color:#fff;
+    font-weight:700; font-size:13px;
+    padding:12px 0; border-radius:11px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="top-fixed">
+    <div class="topbar">
+      <div class="brand-row">
+        <div class="brand">🛒 Shopalsu</div>
+        <div class="mode-pill">MODE LATIHAN · RP 0</div>
+      </div>
+      <div class="searchbar">
+        🔍
+        <input type="text" id="searchInput" placeholder="Cari barang buat dibayangin aja...">
+        <button class="search-clear" id="searchClear" style="display:none;">✕</button>
+      </div>
+    </div>
+
+    <div class="promo-strip">
+      <div>Checkout ke-<b id="promoCount">0</b> kamu hari ini 🎉</div>
+      <div class="free-ship">Gratis Ongkir</div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="views-wrap">
+    <!-- SHOP VIEW -->
+    <div class="view active" id="view-shop">
+      <div class="view-fixed">
+        <div class="cat-scroll" id="catScroll"></div>
+        <div class="section-title" id="gridTitle">Buat Kamu 🔥</div>
+      </div>
+      <div class="view-scroll">
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+
+    <!-- CART VIEW -->
+    <div class="view" id="view-cart">
+      <div class="view-fixed">
+        <div class="section-title">Keranjang</div>
+      </div>
+      <div class="view-scroll">
+        <div id="cartList"></div>
+        <div id="cartEmpty" class="empty-state" style="display:none;">
+          <div class="big">🛍️</div>
+          <div class="txt">Keranjang kamu masih kosong.<br>Yuk masukin barang khayalan dulu.</div>
+        </div>
+        <div class="summary-card" id="summaryCard" style="display:none;">
+          <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">Rp 0</span></div>
+          <div class="summary-row"><span>Ongkos kirim</span><span style="color:var(--green); font-weight:600;">Gratis</span></div>
+          <div class="summary-row total"><span>Total Bayar</span><span id="sumTotal">Rp 0</span></div>
+          <div class="voucher-row">
+            <input type="text" id="voucherInput" placeholder="Kode promo (bebas isi apa aja)">
+            <button class="voucher-btn" id="voucherBtn">Pakai</button>
+          </div>
+          <div class="voucher-applied" id="voucherApplied">✅ <span id="voucherAppliedText"></span></div>
+          <div class="installment-block">
+            <div class="installment-label">Mau dicicil apa dilunasin (khayalan)?</div>
+            <div class="installment-chips" id="installmentChips">
+              <button class="installment-chip active" data-n="1">Bayar Penuh</button>
+              <button class="installment-chip" data-n="3">Cicil 3x</button>
+              <button class="installment-chip" data-n="12">Cicil 12x</button>
+            </div>
+            <div class="installment-breakdown" id="installmentBreakdown"></div>
+          </div>
+          <button class="pay-btn" id="payBtn">Bayar Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHLIST VIEW -->
+    <div class="view" id="view-wishlist">
+      <div class="view-fixed">
+        <div class="section-title">Wishlist</div>
+      </div>
+      <div class="view-scroll">
+        <div class="grid" id="wishGrid"></div>
+        <div id="wishEmpty" class="empty-state" style="display:none;">
+          <div class="big">🤍</div>
+          <div class="txt">Belum ada yang disimpan.<br>Ketuk ♡ di produk buat naruh di sini dulu, nanti-nanti aja checkoutnya.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACKING VIEW -->
+    <div class="view" id="view-track">
+      <div class="view-fixed">
+        <div class="section-title">Pesanan</div>
+      </div>
+      <div class="view-scroll">
+        <div id="trackContent"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" data-view="shop">
+    <span class="ic">🏠</span><span>Beranda</span>
+  </button>
+  <button class="nav-btn" data-view="wishlist">
+    <span class="ic">🤍</span><span>Wishlist</span>
+    <span class="nav-badge" id="wishBadge" style="display:none;">0</span>
+  </button>
+  <button class="nav-btn" data-view="cart">
+    <span class="ic">🛒</span><span>Keranjang</span>
+    <span class="nav-badge" id="cartBadge" style="display:none;">0</span>
+  </button>
+  <button class="nav-btn" data-view="track">
+    <span class="ic">📦</span><span>Pesanan</span>
+    <span class="nav-dot" id="trackDot" style="display:none;"></span>
+  </button>
+</div>
+
+<div class="overlay" id="burstOverlay">
+  <div class="burst-card">
+    <div class="burst-emoji">🎉</div>
+    <div class="burst-title">Pembayaran "Berhasil"</div>
+    <div class="burst-sub">Nggak ada uang yang beneran kepotong. Ini cuma buat sensasinya.</div>
+    <div class="burst-total">Rp 0</div>
+    <div class="burst-note">Kurir khayalan lagi disiapin...</div>
+    <div class="burst-reason" id="burstReason"></div>
+    <button class="burst-btn" id="burstBtn">Lacak Pesanan</button>
+  </div>
+</div>
+
+<div class="overlay" id="journalOverlay">
+  <div class="burst-card" style="text-align:left;">
+    <div class="burst-emoji" style="text-align:center;">📝</div>
+    <div class="burst-title" style="text-align:center;">Jeda Sebentar</div>
+    <div class="journal-q" id="journalQ"></div>
+    <textarea class="journal-textarea" id="journalText" placeholder="Boleh ditulis, boleh juga nggak..."></textarea>
+    <div class="journal-actions">
+      <button class="journal-skip" id="journalSkip">Lewati</button>
+      <button class="journal-save" id="journalSave">Simpan &amp; Lanjut</button>
+    </div>
+    <div class="journal-note">Ini opsional, cuma buat kamu sendiri.</div>
+  </div>
+</div>
+
+<div class="overlay" id="strukOverlay">
+  <div class="struk-card" id="strukCard"></div>
+</div>
+
+<div class="overlay" id="certOverlay">
+  <div class="cert-card">
+    <div class="cert-emoji">🏅</div>
+    <div class="cert-title">SERTIFIKAT<br>PENGENDALIAN DIRI</div>
+    <div class="cert-divider"></div>
+    <div class="cert-body" id="certBody"></div>
+    <div class="cert-valid">Berlaku sampai keinginan belanja berikutnya</div>
+    <button class="cert-close-btn" id="certCloseBtn">Terima Kasih 🙏</button>
+  </div>
+</div>
+
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-sheet">
+    <button class="detail-close" id="detailClose">✕</button>
+    <div class="detail-hero" id="detailHero"></div>
+    <div class="detail-body" id="detailBody"></div>
+    <div class="detail-footer">
+      <button class="detail-wish-btn" id="detailWishBtn">♡</button>
+      <button class="detail-add-btn" id="detailAddBtn">+ Keranjang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const categories = [
+    { key:"semua", label:"Semua", icon:"🛒" },
+    { key:"fashion", label:"Fashion", icon:"👟" },
+    { key:"elektronik", label:"Elektronik", icon:"🎧" },
+    { key:"kecantikan", label:"Kecantikan", icon:"💄" },
+    { key:"rumah", label:"Rumah Tangga", icon:"🏠" },
+    { key:"hobi", label:"Hobi & Mainan", icon:"🎮" },
+    { key:"makanan", label:"Makanan", icon:"🍔" },
+  ];
+
+  const products = [
+    // Fashion
+    { emoji:"👟", name:"Sneaker Edisi Ngarep", price:899000, old:1299000, sold:"1rb+", rating:4.9, cat:"fashion" },
+    { emoji:"🧥", name:"Jaket Padahal Ga Kedinginan", price:459000, old:699000, sold:"834", rating:4.7, cat:"fashion" },
+    { emoji:"🕶️", name:"Kacamata Gaya Doang", price:340000, old:520000, sold:"967", rating:4.7, cat:"fashion" },
+    { emoji:"👜", name:"Tas Buat Nyimpen Struk Ini", price:620000, old:890000, sold:"1,2rb", rating:4.8, cat:"fashion" },
+    { emoji:"👖", name:"Celana Biar Keliatan Produktif", price:379000, old:549000, sold:"612", rating:4.6, cat:"fashion" },
+    { emoji:"🧢", name:"Topi Anti Bad Hair Day", price:129000, old:199000, sold:"2,1rb", rating:4.8, cat:"fashion" },
+    { emoji:"🧦", name:"Kaos Kaki Motivasi Hidup", price:59000, old:89000, sold:"3rb+", rating:4.9, cat:"fashion" },
+    { emoji:"👗", name:"Dress Buat Acara yang Ga Ada", price:559000, old:799000, sold:"401", rating:4.7, cat:"fashion" },
+
+    // Elektronik
+    { emoji:"🎧", name:"Headphone Bass Imajiner", price:1299000, old:1899000, sold:"2rb+", rating:4.8, cat:"elektronik" },
+    { emoji:"⌚", name:"Jam Anti Telat (Tetep Telat)", price:1750000, old:2500000, sold:"512", rating:4.9, cat:"elektronik" },
+    { emoji:"📱", name:"Gadget yang Udah Ada 3 di Rumah", price:3200000, old:4500000, sold:"310", rating:4.6, cat:"elektronik" },
+    { emoji:"🔌", name:"Charger Cepat, Niatnya", price:149000, old:229000, sold:"1,8rb", rating:4.7, cat:"elektronik" },
+    { emoji:"💻", name:"Laptop Buat Nonton Doang", price:6499000, old:8999000, sold:"88", rating:4.5, cat:"elektronik" },
+    { emoji:"🖱️", name:"Mouse Gaming Padahal Main Solitaire", price:219000, old:349000, sold:"705", rating:4.8, cat:"elektronik" },
+    { emoji:"📷", name:"Kamera Buat Feed, Bukan Foto Beneran", price:2899000, old:3999000, sold:"156", rating:4.6, cat:"elektronik" },
+
+    // Kecantikan
+    { emoji:"🧴", name:"Skincare Janji Glowing", price:275000, old:399000, sold:"3rb+", rating:4.9, cat:"kecantikan" },
+    { emoji:"💄", name:"Lipstik Warna Percaya Diri", price:99000, old:159000, sold:"2,4rb", rating:4.8, cat:"kecantikan" },
+    { emoji:"🧼", name:"Sabun Muka Anti Baper", price:65000, old:95000, sold:"1,9rb", rating:4.7, cat:"kecantikan" },
+    { emoji:"💅", name:"Set Manicure Rumahan", price:139000, old:199000, sold:"742", rating:4.6, cat:"kecantikan" },
+    { emoji:"🪞", name:"Cermin Biar Makin PD", price:189000, old:279000, sold:"390", rating:4.7, cat:"kecantikan" },
+
+    // Rumah Tangga
+    { emoji:"🛋️", name:"Bantal Sofa Estetik Doang", price:249000, old:359000, sold:"612", rating:4.7, cat:"rumah" },
+    { emoji:"🕯️", name:"Lilin Aromaterapi Biar Tenang", price:89000, old:139000, sold:"1,5rb", rating:4.8, cat:"rumah" },
+    { emoji:"🍽️", name:"Piring Estetik Buat Difoto", price:179000, old:259000, sold:"523", rating:4.6, cat:"rumah" },
+    { emoji:"🪴", name:"Tanaman Hias Susah Mati", price:99000, old:149000, sold:"2rb+", rating:4.9, cat:"rumah" },
+    { emoji:"🧺", name:"Rak Serbaguna, Serba Numpuk", price:329000, old:459000, sold:"288", rating:4.5, cat:"rumah" },
+
+    // Hobi & Mainan
+    { emoji:"🎮", name:"Joystick Biar Makin Jago (Ga Juga)", price:459000, old:649000, sold:"701", rating:4.8, cat:"hobi" },
+    { emoji:"🧩", name:"Puzzle 1000 Keping, Nyerah di 200", price:129000, old:189000, sold:"455", rating:4.7, cat:"hobi" },
+    { emoji:"🎨", name:"Set Lukis Buat Sekali Dicoba", price:159000, old:229000, sold:"340", rating:4.6, cat:"hobi" },
+    { emoji:"🪁", name:"Layangan Nostalgia Masa Kecil", price:45000, old:69000, sold:"890", rating:4.8, cat:"hobi" },
+
+    // Makanan
+    { emoji:"🍔", name:"Voucher Burger Ngiler Doang", price:55000, old:79000, sold:"4rb+", rating:4.9, cat:"makanan" },
+    { emoji:"🍰", name:"Kue Ulang Tahun Tanpa Acara", price:189000, old:259000, sold:"612", rating:4.7, cat:"makanan" },
+    { emoji:"☕", name:"Kopi Susu Biar Kerja Produktif", price:28000, old:42000, sold:"5rb+", rating:4.8, cat:"makanan" },
+  ];
+
+  const courierNames = ["Bang Rudi", "Kang Asep", "Mas Yono", "Bu Sari Ekspres", "Pak Herman"];
+  const vehicles = ["🛵"];
+  const plates = ["B 1234 XZY", "D 5567 KJP", "F 8821 QRS", "T 9012 LMN"];
+
+  let cart = [];
+  let checkoutCount = 0;
+  let totalSaved = 0;
+  let orderHistory = [];
+  let activeOrder = null; // {items,total,progress,stage,timer,courier}
+  let wishlist = [];
+  let searchQuery = "";
+  let voucherApplied = false;
+  let installmentN = 1;
+
+  const grid = document.getElementById('grid');
+  const cartList = document.getElementById('cartList');
+  const cartEmpty = document.getElementById('cartEmpty');
+  const summaryCard = document.getElementById('summaryCard');
+  const cartBadge = document.getElementById('cartBadge');
+  const trackDot = document.getElementById('trackDot');
+  const promoCount = document.getElementById('promoCount');
+  const burstOverlay = document.getElementById('burstOverlay');
+  const trackContent = document.getElementById('trackContent');
+  const wishGrid = document.getElementById('wishGrid');
+  const wishEmpty = document.getElementById('wishEmpty');
+  const wishBadge = document.getElementById('wishBadge');
+  const toastWrap = document.getElementById('toastWrap');
+
+  function formatRp(n){ return "Rp " + n.toLocaleString('id-ID'); }
+
+  function productKey(p){ return p.name; }
+  function isWished(p){ return wishlist.some(w => w.name === p.name); }
+  function toggleWish(p){
+    const i = wishlist.findIndex(w => w.name === p.name);
+    if(i === -1){
+      wishlist.push(p);
+      showToast('🤍 Disimpan ke wishlist');
+    } else {
+      wishlist.splice(i,1);
+      showToast('Dihapus dari wishlist');
+    }
+    updateWishBadge();
+    renderGrid();
+    renderWishlist();
+    if(detailProduct && detailProduct.name === p.name) syncDetailWishBtn();
+  }
+  function updateWishBadge(){
+    if(wishlist.length > 0){
+      wishBadge.style.display = 'flex';
+      wishBadge.textContent = wishlist.length;
+    } else {
+      wishBadge.style.display = 'none';
+    }
+  }
+  function renderWishlist(){
+    if(wishlist.length === 0){
+      wishGrid.innerHTML = '';
+      wishEmpty.style.display = 'block';
+      return;
+    }
+    wishEmpty.style.display = 'none';
+    wishGrid.innerHTML = wishlist.map((p) => {
+      const disc = Math.round((1 - p.price/p.old)*100);
+      return `
+      <div class="card">
+        <div class="thumb">
+          <div class="discount-badge">${disc}%</div>
+          <button class="wish-btn active" data-name="${p.name.replace(/"/g,'&quot;')}">♥</button>
+          ${p.emoji}
+        </div>
+        <div class="card-body">
+          <div class="name">${p.name}</div>
+          <div class="price-row">
+            <span class="price">${formatRp(p.price)}</span>
+          </div>
+          <div class="old-price">${formatRp(p.old)}</div>
+          <div class="meta-row"><span class="stars">★ ${p.rating}</span><span>· Terjual ${p.sold}</span></div>
+          <button class="add-btn" data-name="${p.name.replace(/"/g,'&quot;')}">+ Keranjang</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    wishGrid.querySelectorAll('.wish-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const p = products.find(pp => pp.name === btn.dataset.name);
+        if(p) toggleWish(p);
+      });
+    });
+    wishGrid.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const p = products.find(pp => pp.name === btn.dataset.name);
+        if(!p) return;
+        cart.push(p);
+        updateCartBadge();
+        renderCart();
+        showToast('🛒 Ditambahin ke keranjang');
+      });
+    });
+    wishGrid.querySelectorAll('.card').forEach((card, i) => {
+      card.addEventListener('click', () => openDetail(wishlist[i]));
+    });
+  }
+
+  function showToast(msg){
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    toastWrap.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('show'));
+    setTimeout(() => {
+      t.classList.remove('show');
+      setTimeout(() => t.remove(), 300);
+    }, 2200);
+  }
+
+  let activeCategory = "semua";
+  const gridTitle = document.getElementById('gridTitle');
+  const catScroll = document.getElementById('catScroll');
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    searchClear.style.display = searchQuery ? 'flex' : 'none';
+    renderGrid();
+  });
+  searchClear.addEventListener('click', () => {
+    searchQuery = '';
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    renderGrid();
+  });
+
+  function renderCategoryChips(){
+    catScroll.innerHTML = categories.map(c => `
+      <button class="cat-chip ${c.key === activeCategory ? 'active' : ''}" data-cat="${c.key}">
+        ${c.icon} ${c.label}
+      </button>
+    `).join('');
+
+    catScroll.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeCategory = chip.dataset.cat;
+        renderCategoryChips();
+        renderGrid();
+      });
+    });
+  }
+
+  function renderGrid(){
+    let list = activeCategory === "semua" ? products : products.filter(p => p.cat === activeCategory);
+    if(searchQuery){
+      list = list.filter(p => p.name.toLowerCase().includes(searchQuery));
+    }
+    const catInfo = categories.find(c => c.key === activeCategory);
+    if(searchQuery){
+      gridTitle.textContent = `🔍 Hasil buat "${searchInput.value.trim()}"`;
+    } else {
+      gridTitle.textContent = activeCategory === "semua" ? "Buat Kamu 🔥" : `${catInfo.icon} ${catInfo.label}`;
+    }
+
+    if(list.length === 0){
+      grid.innerHTML = `<div style="grid-column:1/-1;" class="empty-state"><div class="big">🔎</div><div class="txt">Nggak ketemu barangnya.<br>Coba kata kunci lain.</div></div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((p) => {
+      const idx = products.indexOf(p);
+      const disc = Math.round((1 - p.price/p.old)*100);
+      return `
+      <div class="card">
+        <div class="thumb">
+          <div class="discount-badge">${disc}%</div>
+          <button class="wish-btn ${isWished(p) ? 'active' : ''}" data-idx="${idx}">${isWished(p) ? '♥' : '♡'}</button>
+          ${p.emoji}
+        </div>
+        <div class="card-body">
+          <div class="name">${p.name}</div>
+          <div class="price-row">
+            <span class="price">${formatRp(p.price)}</span>
+          </div>
+          <div class="old-price">${formatRp(p.old)}</div>
+          <div class="meta-row"><span class="stars">★ ${p.rating}</span><span>· Terjual ${p.sold}</span></div>
+          <div class="ship-badge">Gratis Ongkir</div>
+          <button class="add-btn" data-idx="${idx}">+ Keranjang</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cart.push(products[parseInt(btn.dataset.idx)]);
+        updateCartBadge();
+        renderCart();
+        showToast('🛒 Ditambahin ke keranjang');
+      });
+    });
+
+    grid.querySelectorAll('.wish-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWish(products[parseInt(btn.dataset.idx)]);
+      });
+    });
+
+    grid.querySelectorAll('.card').forEach((card, i) => {
+      card.addEventListener('click', () => openDetail(list[i]));
+    });
+  }
+
+  // ---------- product detail ----------
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailHero = document.getElementById('detailHero');
+  const detailBody = document.getElementById('detailBody');
+  const detailAddBtn = document.getElementById('detailAddBtn');
+  const detailClose = document.getElementById('detailClose');
+  let detailProduct = null;
+
+  const descTemplates = {
+    fashion: "Model kekinian, dijahit sepenuh hati oleh khayalan penjual. Enak dipakai buat ngayal ke acara yang belum tentu ada.",
+    elektronik: "Spesifikasi tinggi, harga cuma di layar. Dijamin awet karena emang nggak pernah beneran nyampe rumah.",
+    kecantikan: "Diformulasikan khusus buat bikin kamu ngerasa udah 'jajan diri sendiri' — tanpa efek ke rekening.",
+    rumah: "Bikin rumah keliatan estetik di kepala kamu dulu. Real-nya sih tetep berantakan, tapi nggak apa-apa.",
+    hobi: "Cocok buat yang butuh validasi 'aku produktif hari ini' tanpa harus benar-benar main sampai selesai.",
+    makanan: "Rasanya cuma bisa dibayangin, tapi kepuasannya lumayan nyata. Kalori: nol besar.",
+  };
+
+  const reviewPool = [
+    { name:"Rina_88", stars:5, text:"Checkout-nya bikin nagih, dompet aman terkendali 😂" },
+    { name:"Budi.S", stars:5, text:"Sensasinya persis belanja beneran, tapi struknya Rp 0. Mantap." },
+    { name:"dwi_hartono", stars:4, text:"Barangnya emang nggak dateng, tapi mood langsung naik." },
+    { name:"Sari Melati", stars:5, text:"Buat yang lagi nahan diri belanja, ini penyelamat banget." },
+    { name:"Agus_T", stars:4, text:"Lucu, ada kurirnya segala. Ngerasa kayak nunggu paket asli." },
+    { name:"Novi.k", stars:5, text:"Recommended buat pengganti scrolling e-commerce jam malam." },
+  ];
+
+  function pickReviews(){
+    const shuffled = [...reviewPool].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 2);
+  }
+
+  function openDetail(p){
+    detailProduct = p;
+    const disc = Math.round((1 - p.price/p.old)*100);
+    const catInfo = categories.find(c => c.key === p.cat);
+    const reviews = pickReviews();
+
+    detailHero.textContent = p.emoji;
+    detailBody.innerHTML = `
+      <div class="detail-discount">Hemat ${disc}%</div>
+      <div class="detail-name">${p.name}</div>
+      <div class="detail-price-row">
+        <span class="detail-price">${formatRp(p.price)}</span>
+        <span class="detail-old">${formatRp(p.old)}</span>
+      </div>
+      <div class="detail-meta">
+        <span class="stars">★ ${p.rating}</span>
+        <span>· Terjual ${p.sold}</span>
+        <span>· ${catInfo ? catInfo.icon + ' ' + catInfo.label : ''}</span>
+      </div>
+      <div class="detail-tags">
+        <span class="detail-tag ship">Gratis Ongkir</span>
+        <span class="detail-tag mode">Mode Latihan · Rp 0 Sungguhan</span>
+      </div>
+      <div class="detail-section-title">Deskripsi</div>
+      <div class="detail-desc">${descTemplates[p.cat] || descTemplates.rumah}</div>
+
+      <div class="bargain-block">
+        <button class="bargain-btn" id="bargainBtn">💬 Nawar ke Penjual</button>
+        <div class="bargain-chat" id="bargainChat"></div>
+      </div>
+
+      <div class="detail-section-title">Ulasan Pembeli</div>
+      ${reviews.map(r => `
+        <div class="review">
+          <div class="review-head"><span>${r.name}</span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span></div>
+          <div class="review-text">${r.text}</div>
+        </div>
+      `).join('')}
+    `;
+
+    detailOverlay.classList.add('show');
+    syncDetailWishBtn();
+    setupBargain();
+  }
+
+  // ---------- nawar (fake bargain chat) ----------
+  const sellerRefusals = [
+    "Udah pas Kak, ini juga saya nangis nurunin harga 😭",
+    "Wah kalau segitu saya rugi ongkos khayalan, Kak 🙏",
+    "Boleh nego dikit... tapi harganya tetep segini ya Kak 😅",
+    "Barangnya khayalan Kak, tapi harganya nggak bisa dikhayal-khayal juga 🥲",
+    "Untuk Kakak spesial saya kasih... harga yang sama 😌",
+    "Ini udah harga teman, Kak — teman yang belum kenal aja 😂",
+    "Ndak isa Kak, kasian kurir khayalannya kalau harga turun terus",
+    "Yah masa nawar produk imajiner, Kak, ikhlasin aja 🤲",
+  ];
+  function setupBargain(){
+    const btn = document.getElementById('bargainBtn');
+    const chat = document.getElementById('bargainChat');
+    if(!btn) return;
+    btn.addEventListener('click', () => {
+      btn.style.display = 'none';
+      chat.classList.add('show');
+      chat.innerHTML = `
+        <div class="bargain-row seller"><div class="bargain-bubble">Halo Kak, mau nanya-nanya atau langsung checkout aja? 😊</div></div>
+        <div class="bargain-input-row">
+          <input type="text" id="bargainInput" placeholder="Bisa kurang nggak, Kak?">
+          <button class="bargain-send" id="bargainSend">Kirim</button>
+        </div>
+      `;
+      const input = document.getElementById('bargainInput');
+      const send = document.getElementById('bargainSend');
+      const doSend = () => {
+        const val = input.value.trim();
+        if(!val) return;
+        const inputRow = chat.querySelector('.bargain-input-row');
+        const myBubble = document.createElement('div');
+        myBubble.className = 'bargain-row me';
+        myBubble.innerHTML = `<div class="bargain-bubble">${val.replace(/</g,'&lt;')}</div>`;
+        chat.insertBefore(myBubble, inputRow);
+
+        const reply = document.createElement('div');
+        reply.className = 'bargain-row seller';
+        reply.innerHTML = `<div class="bargain-bubble">${sellerRefusals[Math.floor(Math.random()*sellerRefusals.length)]}</div>`;
+        chat.insertBefore(reply, inputRow);
+
+        input.value = '';
+        chat.scrollTop = chat.scrollHeight;
+      };
+      send.addEventListener('click', doSend);
+      input.addEventListener('keydown', (e) => { if(e.key === 'Enter') doSend(); });
+    });
+  }
+
+  const detailWishBtn = document.getElementById('detailWishBtn');
+  function syncDetailWishBtn(){
+    if(!detailProduct) return;
+    const wished = isWished(detailProduct);
+    detailWishBtn.textContent = wished ? '♥' : '♡';
+    detailWishBtn.classList.toggle('active', wished);
+  }
+  detailWishBtn.addEventListener('click', () => {
+    if(!detailProduct) return;
+    toggleWish(detailProduct);
+  });
+
+  detailClose.addEventListener('click', () => detailOverlay.classList.remove('show'));
+  detailOverlay.addEventListener('click', (e) => {
+    if(e.target === detailOverlay) detailOverlay.classList.remove('show');
+  });
+  detailAddBtn.addEventListener('click', () => {
+    if(!detailProduct) return;
+    cart.push(detailProduct);
+    updateCartBadge();
+    renderCart();
+    showToast('🛒 Ditambahin ke keranjang');
+    detailOverlay.classList.remove('show');
+  });
+
+  function updateCartBadge(){
+    if(cart.length > 0){
+      cartBadge.style.display = 'flex';
+      cartBadge.textContent = cart.length;
+    } else {
+      cartBadge.style.display = 'none';
+    }
+  }
+
+  function renderCart(){
+    if(cart.length === 0){
+      cartList.innerHTML = '';
+      cartEmpty.style.display = 'block';
+      summaryCard.style.display = 'none';
+      voucherApplied = false;
+      document.getElementById('voucherApplied').classList.remove('show');
+      document.getElementById('voucherInput').value = '';
+      installmentN = 1;
+      return;
+    }
+    cartEmpty.style.display = 'none';
+    summaryCard.style.display = 'block';
+
+    cartList.innerHTML = cart.map((p,i) => `
+      <div class="cart-item">
+        <div class="thumb-sm">${p.emoji}</div>
+        <div class="info">
+          <div class="name">${p.name}</div>
+          <div class="price">${formatRp(p.price)}</div>
+        </div>
+        <button class="remove-btn" data-idx="${i}">Hapus</button>
+      </div>
+    `).join('');
+
+    cartList.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cart.splice(parseInt(btn.dataset.idx), 1);
+        updateCartBadge();
+        renderCart();
+      });
+    });
+
+    const total = cart.reduce((s,p)=>s+p.price,0);
+    document.getElementById('sumSubtotal').textContent = formatRp(total);
+    document.getElementById('sumTotal').textContent = formatRp(total);
+    renderInstallmentBreakdown();
+  }
+
+  // ---------- cicilan 0% khayalan ----------
+  const installmentQuips = {
+    3: "Tenang, per bulannya tetep Rp 0 kok. DP juga Rp 0. Semuanya Rp 0.",
+    12: "Cicilan setahun penuh, tanpa bunga, tanpa denda, tanpa uang beneran. Approved instan 🎉",
+  };
+  document.getElementById('installmentChips').querySelectorAll('.installment-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      installmentN = parseInt(chip.dataset.n);
+      document.querySelectorAll('.installment-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderInstallmentBreakdown();
+    });
+  });
+  function renderInstallmentBreakdown(){
+    const box = document.getElementById('installmentBreakdown');
+    const payBtn = document.getElementById('payBtn');
+    if(installmentN === 1){
+      box.classList.remove('show');
+      payBtn.textContent = 'Bayar Sekarang';
+      return;
+    }
+    box.innerHTML = `💳 ${installmentN}x Rp 0 /bulan · Total tetap Rp 0<br>${installmentQuips[installmentN] || ''}`;
+    box.classList.add('show');
+    payBtn.textContent = `Bayar Cicilan ${installmentN}x Sekarang`;
+  }
+
+  document.getElementById('payBtn').addEventListener('click', () => {
+    if(cart.length === 0) return;
+    startOrder();
+  });
+
+  // ---------- voucher (fake, just for the little dopamine hit) ----------
+  const voucherInput = document.getElementById('voucherInput');
+  const voucherAppliedEl = document.getElementById('voucherApplied');
+  document.getElementById('voucherBtn').addEventListener('click', () => {
+    const code = voucherInput.value.trim();
+    if(!code || voucherApplied) return;
+    voucherApplied = true;
+    document.getElementById('voucherAppliedText').textContent = `Voucher "${code.toUpperCase()}" berhasil dipakai — hemat makin banyak (yang nggak beneran).`;
+    voucherAppliedEl.classList.remove('show');
+    void voucherAppliedEl.offsetWidth;
+    voucherAppliedEl.classList.add('show');
+    voucherInput.value = '';
+    showToast('🎟️ Voucher terpasang');
+  });
+
+  // ---------- nav ----------
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function switchView(name){
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+
+    clearTimeout(certTimer);
+    if(name === 'wishlist' && wishlist.length > 0){
+      certTimer = setTimeout(() => {
+        if(document.getElementById('view-wishlist').classList.contains('active')){
+          openCertificate();
+        }
+      }, 20000);
+    }
+  }
+
+  // ---------- sertifikat nahan diri ----------
+  let certTimer = null;
+  function openCertificate(){
+    const certOverlay = document.getElementById('certOverlay');
+    const certBody = document.getElementById('certBody');
+    const now = new Date();
+    certBody.innerHTML = `
+      Diberikan kepada: <b>Kamu</b><br>
+      Karena sudah <b>${wishlist.length} barang</b> nangkring di wishlist<br>
+      dan belum juga di-checkout.<br><br>
+      Diterbitkan: ${now.toLocaleDateString('id-ID')}
+    `;
+    certOverlay.classList.add('show');
+    spawnConfetti();
+  }
+  document.getElementById('certCloseBtn').addEventListener('click', () => {
+    document.getElementById('certOverlay').classList.remove('show');
+  });
+  document.getElementById('certOverlay').addEventListener('click', (e) => {
+    if(e.target.id === 'certOverlay') e.currentTarget.classList.remove('show');
+  });
+
+  // ---------- order + tracking ----------
+  const stages = [
+    { key:'created',   label:'Pesanan dibuat',            icon:'🧾' },
+    { key:'processed',  label:'Diproses penjual',          icon:'📦' },
+    { key:'handed',      label:'Diserahkan ke kurir',       icon:'🚚' },
+    { key:'shipping',   label:'Dalam pengiriman',          icon:'🛵' },
+    { key:'near',        label:'Kurir sudah dekat',         icon:'📍' },
+    { key:'delivered',  label:'Paket diterima',            icon:'✅' },
+  ];
+
+  const courierMoods = [
+    { avatar:'🧑‍✈️', text:'Masih siap-siap di toko' },
+    { avatar:'🧑‍✈️', text:'Lagi packing pesanan kamu' },
+    { avatar:'😊', text:'Baru berangkat, masih santai' },
+    { avatar:'😅', text:'Ngebut dikit biar cepet sampai' },
+    { avatar:'😮\u200d💨', text:'Ngos-ngosan naik tangga rumah kamu' },
+    { avatar:'🥳', text:'Udah sampai, capek tapi bahagia!' },
+  ];
+  function courierMood(stageIdx){
+    return courierMoods[Math.min(stageIdx, courierMoods.length - 1)];
+  }
+
+  function fmtTime(offsetMin){
+    const d = new Date(Date.now() + offsetMin*60000);
+    return d.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  const shoppingReasons = [
+    "Alasan checkout: karena hari ini hari Selasa.",
+    "Alasan checkout: Merkurius nggak lagi retrograde, jadi aman.",
+    "Alasan checkout: kemarin capek kerja, hari ini capek nahan diri.",
+    "Alasan checkout: keranjangnya udah nunggu dari tadi, kasian.",
+    "Alasan checkout: nanggung, tinggal satu klik lagi.",
+    "Alasan checkout: buat self-reward atas keberhasilan bangun pagi.",
+    "Alasan checkout: FOMO diskon yang sebenernya nggak beneran ada.",
+    "Alasan checkout: biar feed riwayat pesanan nggak sepi-sepi amat.",
+    "Alasan checkout: kata galaksi, sekarang waktu yang tepat.",
+    "Alasan checkout: nggak ada alasan spesifik, dan itu nggak apa-apa.",
+  ];
+
+  function startOrder(){
+    const total = cart.reduce((s,p)=>s+p.price,0);
+    checkoutCount++;
+    totalSaved += total;
+    promoCount.textContent = checkoutCount;
+
+    activeOrder = {
+      id: 'BP-' + Math.floor(100000 + Math.random()*899999),
+      items: [...cart],
+      total,
+      progress: 0,
+      courier: {
+        name: courierNames[Math.floor(Math.random()*courierNames.length)],
+        vehicle: vehicles[0],
+        plate: plates[Math.floor(Math.random()*plates.length)],
+      },
+      startTime: Date.now(),
+      journal: null,
+      courierRating: 0,
+      lastToastStage: 0,
+      installmentN,
+    };
+    cart = [];
+    updateCartBadge();
+    renderCart();
+    voucherApplied = false;
+    installmentN = 1;
+
+    document.getElementById('burstReason').textContent =
+      shoppingReasons[Math.floor(Math.random()*shoppingReasons.length)];
+
+    trackDot.style.display = 'block';
+    burstOverlay.classList.add('show');
+    spawnConfetti();
+  }
+
+  // ---------- journal ----------
+  const journalPrompts = [
+    "Lagi kepengen belanja apa sebenarnya?",
+    "Gimana rasanya setelah checkout ini?",
+    "Ada yang lagi kamu hindari nggak, sampai akhirnya buka app ini?",
+    "Kalau uangnya beneran keluar tadi, gimana perasaan kamu?",
+    "Apa yang bikin kamu pengen belanja barusan?",
+  ];
+  const journalOverlay = document.getElementById('journalOverlay');
+  const journalQ = document.getElementById('journalQ');
+  const journalText = document.getElementById('journalText');
+
+  document.getElementById('burstBtn').addEventListener('click', () => {
+    burstOverlay.classList.remove('show');
+    journalQ.textContent = journalPrompts[Math.floor(Math.random()*journalPrompts.length)];
+    journalText.value = '';
+    journalOverlay.classList.add('show');
+  });
+
+  function proceedToTracking(){
+    journalOverlay.classList.remove('show');
+    switchView('track');
+    renderTrackView();
+    runSimulation();
+  }
+
+  document.getElementById('journalSkip').addEventListener('click', proceedToTracking);
+  document.getElementById('journalSave').addEventListener('click', () => {
+    const val = journalText.value.trim();
+    if(activeOrder && val){
+      activeOrder.journal = { question: journalQ.textContent, answer: val };
+    }
+    proceedToTracking();
+  });
+
+  function currentStageIndex(progress){
+    if(progress >= 100) return 5;
+    if(progress >= 92) return 4;
+    if(progress >= 38) return 3;
+    if(progress >= 22) return 2;
+    if(progress >= 8) return 1;
+    return 0;
+  }
+
+  function favoriteCategory(){
+    const counts = {};
+    orderHistory.forEach(o => o.items.forEach(it => {
+      counts[it.cat] = (counts[it.cat] || 0) + 1;
+    }));
+    let best = null, bestN = 0;
+    Object.entries(counts).forEach(([cat,n]) => { if(n > bestN){ best = cat; bestN = n; } });
+    if(!best) return null;
+    return categories.find(c => c.key === best);
+  }
+
+  function renderInsight(){
+    if(orderHistory.length === 0) return '';
+    const fav = favoriteCategory();
+    return `
+      <div class="insight-card">
+        <div class="insight-title">📊 Insight Minggu Ini</div>
+        <div class="insight-text">
+          Kamu udah checkout <b>${checkoutCount}x</b> di sesi ini.${fav ? ` Kategori favorit: <b>${fav.icon} ${fav.label}</b>.` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStatsAndHistory(){
+    const historyHtml = orderHistory.length === 0
+      ? `<div class="history-empty">Belum ada riwayat checkout.</div>`
+      : orderHistory.map(o => `
+          <div class="history-item" data-id="${o.id}" style="cursor:pointer;">
+            <div class="h-emoji">${o.items[0] ? o.items[0].emoji : '📦'}</div>
+            <div class="h-info">
+              <div class="h-name">${o.items.length} barang · #${o.id}</div>
+              <div class="h-meta">Selesai ${new Date(o.time).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})} · Kurir ${o.courier.name}${o.courierRating ? ' · ' + '⭐'.repeat(o.courierRating) : ''}</div>
+              ${o.journal ? `<span class="h-journal-tag">📝 ada catatan</span>` : ''}
+            </div>
+            <div class="h-total">🧾 Struk</div>
+          </div>
+        `).join('');
+
+    return `
+      <div class="stats-row">
+        <div class="stat-tile">
+          <div class="num">${checkoutCount}</div>
+          <div class="lbl">checkout selesai</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num">${formatRp(totalSaved)}</div>
+          <div class="lbl">nilai belanja yang nggak beneran keluar</div>
+        </div>
+      </div>
+      ${renderInsight()}
+      <div class="history-title">Riwayat Pesanan</div>
+      ${historyHtml}
+    `;
+  }
+
+  function wireHistoryStrukButtons(){
+    document.querySelectorAll('.history-item[data-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const o = orderHistory.find(h => h.id === el.dataset.id);
+        if(o) openStruk(o, true);
+      });
+    });
+  }
+
+  // ---------- struk belanja absurd ----------
+  const strukQuips = [
+    "Kalori yang terbakar karena scroll-scroll: lumayan.",
+    "Waktu yang terselamatkan dari rasa nyesel: banyak.",
+    "Drama checkout: dirasakan penuh, dibayar nol.",
+    "Notifikasi mama \"kok belanja terus\": nihil.",
+    "Rekening: masih hidup dan sehat walafiat.",
+  ];
+  function openStruk(o, fromHistory){
+    const strukOverlay = document.getElementById('strukOverlay');
+    const strukCard = document.getElementById('strukCard');
+    const total = o.items.reduce((s,p)=>s+p.price,0);
+    const dt = new Date(o.time || Date.now());
+    strukCard.innerHTML = `
+      <div class="struk-head">
+        <div class="struk-brand">🛒 BOKEK TERKENDALI</div>
+        <div class="struk-sub">Struk Belanja Absurd — Non-Fiskal</div>
+      </div>
+      <div class="struk-divider"></div>
+      <div class="struk-row"><span>No. Pesanan</span><span>#${o.id}</span></div>
+      <div class="struk-row"><span>Tanggal</span><span>${dt.toLocaleDateString('id-ID')} ${dt.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})}</span></div>
+      <div class="struk-row"><span>Kurir</span><span>${o.courier.name}${o.courierRating ? ' (' + '⭐'.repeat(o.courierRating) + ')' : ''}</span></div>
+      <div class="struk-divider"></div>
+      <div class="struk-items">
+        ${o.items.map(it => `
+          <div class="struk-row struk-item-name"><span>${it.emoji} ${it.name}</span><span>Rp 0</span></div>
+        `).join('')}
+      </div>
+      <div class="struk-divider"></div>
+      <div class="struk-row"><span>Subtotal (khayalan)</span><span>${formatRp(total)}</span></div>
+      <div class="struk-row"><span>Subtotal (beneran)</span><span>Rp 0</span></div>
+      <div class="struk-row struk-total-row"><span>TOTAL DIBAYAR</span><span>Rp 0</span></div>
+      <div class="struk-divider"></div>
+      <div class="struk-row"><span>Hemat</span><span>Harga Diri Kembali Utuh</span></div>
+      <div class="struk-row"><span>Bonus</span><span>${strukQuips[Math.floor(Math.random()*strukQuips.length)]}</span></div>
+      <div class="struk-barcode">▌▍▎▌▍▐▎▌▍▐▌▎▍▌</div>
+      <div class="struk-footer">Terima kasih sudah nggak beneran belanja.<br>Simpan struk ini sebagai bukti nggak ada apa-apa.</div>
+      <button class="struk-close-btn" id="strukCloseBtn">Tutup</button>
+    `;
+    strukOverlay.classList.add('show');
+    document.getElementById('strukCloseBtn').addEventListener('click', () => {
+      strukOverlay.classList.remove('show');
+    });
+  }
+  document.getElementById('strukOverlay').addEventListener('click', (e) => {
+    if(e.target.id === 'strukOverlay') e.currentTarget.classList.remove('show');
+  });
+
+
+  function renderTrackView(){
+    if(!activeOrder){
+      trackContent.innerHTML = `
+        <div class="empty-state">
+          <div class="big">📦</div>
+          <div class="txt">Belum ada pesanan yang lagi dikirim.<br>Checkout dulu di keranjang, yuk.</div>
+        </div>
+        ${renderStatsAndHistory()}`;
+      wireHistoryStrukButtons();
+      return;
+    }
+
+    const o = activeOrder;
+    const stageIdx = currentStageIndex(o.progress);
+    const done = stageIdx === 5;
+
+    trackContent.innerHTML = `
+      <div class="order-card">
+        <div class="order-head">
+          <span class="order-id">#${o.id}</span>
+          <span class="status-badge ${done?'done':''}">${stages[stageIdx].icon} ${stages[stageIdx].label}</span>
+        </div>
+
+        <div class="route">
+          <div class="line"><div class="line-fill" id="lineFill"></div></div>
+          <div class="pin start">🏬</div>
+          <div class="pin end">🏠</div>
+          <div class="courier" id="courierIcon">${o.courier.vehicle}</div>
+        </div>
+        <div class="eta" id="etaText"></div>
+      </div>
+
+      <div class="courier-card" id="courierCard" style="${stageIdx < 2 ? 'display:none;' : ''}">
+        <div class="courier-avatar" id="courierAvatar">${courierMood(stageIdx).avatar}</div>
+        <div class="courier-info">
+          <div class="cname">${o.courier.name} · Kilat Ekspres Khayalan</div>
+          <div class="cmeta">${o.courier.plate} · ⭐ 4.9</div>
+          <div class="cmood" id="courierMoodText">${courierMood(stageIdx).text}</div>
+        </div>
+      </div>
+
+      <div class="timeline" id="timeline"></div>
+
+      ${done ? `
+        <div class="rate-card" id="rateCard">
+          <div class="rate-title">Gimana kurir khayalannya?</div>
+          <div class="rate-name">${o.courier.name}</div>
+          <div class="rate-stars" id="rateStars">
+            ${[1,2,3,4,5].map(n => `<span data-n="${n}">★</span>`).join('')}
+          </div>
+          <div class="rate-thanks" id="rateThanks" style="display:none;">Makasih ratingnya! ⭐</div>
+        </div>
+      ` : ''}
+      ${done ? `<button class="struk-btn" id="strukBtn">🧾 Lihat Struk</button>` : ''}
+      ${done ? `<button class="finish-btn" id="finishBtn">Belanja Lagi</button>` : ''}
+      ${renderStatsAndHistory()}
+    `;
+
+    updateTimeline(stageIdx);
+    updateRoute(o.progress, stageIdx);
+
+    if(done){
+      const strukBtn = document.getElementById('strukBtn');
+      if(strukBtn) strukBtn.addEventListener('click', () => openStruk(o, false));
+
+      const rateStars = document.getElementById('rateStars');
+      const rateThanks = document.getElementById('rateThanks');
+      if(rateStars){
+        const paintStars = (n) => {
+          rateStars.querySelectorAll('span').forEach(s => s.classList.toggle('on', parseInt(s.dataset.n) <= n));
+        };
+        paintStars(o.courierRating || 0);
+        rateStars.querySelectorAll('span').forEach(s => {
+          s.addEventListener('click', () => {
+            const n = parseInt(s.dataset.n);
+            o.courierRating = n;
+            const hist = orderHistory.find(h => h.id === o.id);
+            if(hist) hist.courierRating = n;
+            paintStars(n);
+            rateThanks.style.display = 'block';
+            showToast('⭐ Rating tersimpan');
+          });
+        });
+      }
+      document.getElementById('finishBtn').addEventListener('click', () => {
+        activeOrder = null;
+        trackDot.style.display = 'none';
+        switchView('shop');
+      });
+    }
+
+    wireHistoryStrukButtons();
+  }
+
+  function updateTimeline(stageIdx){
+    const timeline = document.getElementById('timeline');
+    if(!timeline) return;
+    timeline.innerHTML = stages.map((s,i) => `
+      <div class="t-item ${i <= stageIdx ? 'on' : ''}">
+        <div class="t-dot">${i <= stageIdx ? '✓' : ''}</div>
+        <div>
+          <div class="t-label">${s.icon} ${s.label}</div>
+          ${i <= stageIdx ? `<div class="t-time">${fmtTime(i*2)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function updateRoute(progress, stageIdx){
+    const fill = document.getElementById('lineFill');
+    const courierIcon = document.getElementById('courierIcon');
+    const eta = document.getElementById('etaText');
+    if(!fill) return;
+
+    let routePct = 0;
+    if(progress >= 92) routePct = 100;
+    else if(progress >= 38) routePct = ((progress - 38) / (92 - 38)) * 100;
+    else routePct = 0;
+
+    fill.style.width = routePct + '%';
+    courierIcon.style.left = `calc(14px + (100% - 28px) * ${routePct/100})`;
+
+    const status = document.querySelector('.status-badge');
+    const courierCard = document.getElementById('courierCard');
+    if(status){
+      status.className = 'status-badge' + (stageIdx===5 ? ' done' : '');
+      status.textContent = stages[stageIdx].icon + ' ' + stages[stageIdx].label;
+    }
+    if(courierCard) courierCard.style.display = stageIdx >= 2 ? 'flex' : 'none';
+
+    const avatarEl = document.getElementById('courierAvatar');
+    const moodEl = document.getElementById('courierMoodText');
+    if(avatarEl && moodEl){
+      const mood = courierMood(stageIdx);
+      if(avatarEl.textContent !== mood.avatar){
+        avatarEl.textContent = mood.avatar;
+        avatarEl.style.transform = 'scale(1.25)';
+        setTimeout(() => { avatarEl.style.transform = 'scale(1)'; }, 250);
+      }
+      moodEl.textContent = mood.text;
+    }
+
+    if(stageIdx === 5){
+      eta.innerHTML = `Diterima jam <b>${fmtTime(0)}</b> 🎉`;
+    } else {
+      const etaMin = Math.max(1, Math.round((100 - progress) / 100 * 9));
+      eta.innerHTML = `Estimasi tiba <b>${etaMin} menit</b> lagi`;
+    }
+  }
+
+  function runSimulation(){
+    if(!activeOrder) return;
+    clearInterval(activeOrder.timer);
+    activeOrder.lastToastStage = currentStageIndex(activeOrder.progress);
+    activeOrder.timer = setInterval(() => {
+      if(!activeOrder) { clearInterval(this); return; }
+      activeOrder.progress += 3.2;
+      if(activeOrder.progress >= 100){
+        activeOrder.progress = 100;
+        clearInterval(activeOrder.timer);
+        orderHistory.unshift({
+          id: activeOrder.id,
+          items: activeOrder.items,
+          total: activeOrder.total,
+          time: Date.now(),
+          courier: activeOrder.courier,
+          journal: activeOrder.journal,
+          courierRating: activeOrder.courierRating,
+        });
+        renderTrackView();
+        spawnConfetti();
+        showToast('✅ ' + stages[5].label);
+      } else {
+        const stageIdx = currentStageIndex(activeOrder.progress);
+        updateRoute(activeOrder.progress, stageIdx);
+        updateTimeline(stageIdx);
+        if(stageIdx > activeOrder.lastToastStage){
+          activeOrder.lastToastStage = stageIdx;
+          showToast(stages[stageIdx].icon + ' ' + stages[stageIdx].label);
+        }
+      }
+    }, 450);
+  }
+
+  function spawnConfetti(){
+    const colors = ['#FF6B35', '#00AA5B', '#FFC107', '#201F26'];
+    for(let i=0; i<26; i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const rot = Math.random()*360;
+      document.body.appendChild(c);
+      const duration = 1300 + Math.random()*900;
+      c.animate([
+        { transform: `rotate(${rot}deg) translateY(0)`, opacity: 1 },
+        { transform: `rotate(${rot+720}deg) translateY(100vh)`, opacity: 0.9 }
+      ], { duration, easing: 'ease-in' });
+      setTimeout(() => c.remove(), duration);
+    }
+  }
+
+  // ---------- init ----------
+  renderCategoryChips();
+  renderGrid();
+  renderCart();
+  renderWishlist();
+  renderTrackView();
+</script>
+
+</body>
+</html>
