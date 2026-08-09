@@ -1,3 +1,3 @@
 # 🌐 Live Demo
 
-https://ganangsw.github.io/shopalse/
+https://ganangsw.github.io/shopalsu/
